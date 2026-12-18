@@ -18,6 +18,7 @@ robots/xgoduck_870g/assets/
 *.flac
 *.m4a
 *.mp4
+!assets/*.mp4
 *.bvh
 *.onnx
 !examples/ymca/deploy/*.onnx

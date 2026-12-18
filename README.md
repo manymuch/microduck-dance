@@ -2,6 +2,14 @@
 
 **Agent-first, minimal-code toolkit for making Pollen MicroDuck and XGO Duck dance to any song** using **SOMA Retargeter → SuperMimic Differentiable World-Model RL → 50 Hz ONNX sim-to-real**.
 
+<p align="center">
+  <a href="assets/microduck_dancing.mp4">
+    <img src="assets/demo.gif" alt="Real XGO Duck 870 g vs. latency-matched MuJoCo simulation dancing" width="680" />
+  </a>
+  <br />
+  <em>Real XGO Duck 870 g vs. latency-matched MuJoCo simulation (Orange Justice → beat-locked chant + LED → Floss). <a href="assets/microduck_dancing.mp4"><strong>Watch full 22 s MP4 with audio</strong></a></em>
+</p>
+
 Instead of a heavy GUI or hard-coding one script per song, `microduck-dance` provides ~8 small deterministic CLI tools, a declarative per-song `choreo.yaml`, a general **`CHOREOGRAPHY.md`** guide, a **ready-to-deploy Y.M.C.A. dance policy** (`examples/ymca/deploy/`), and an **`AGENTS.md` playbook** so your AI coding agent (Claude Code, Codex, Cursor, Devin) can take **any `.mp3`/`.wav`** and handle beat analysis, choreography authoring, 1-GPU SuperMimic training, hardware-realistic validation, and safe deployment.
 
 ---
