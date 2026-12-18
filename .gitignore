@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+workspace/
+runs/
+out/
+# Third-party STL meshes fetched at bootstrap time (not committed)
+robots/microduck/assets/
+robots/xgoduck_870g/assets/
+# User audio, mocap, and trained binaries
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.mp4
+*.bvh
+*.onnx
+!examples/ymca/deploy/*.onnx
+*.pt
+*.pth
+*.npz
+!examples/**/*.npz

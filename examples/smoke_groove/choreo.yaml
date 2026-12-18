@@ -1,0 +1,31 @@
+robot: microduck
+fps: 50.0
+tail_s: 0.5
+options:
+  max_qd_deg: 200.0
+  global_amp: 1.0
+  trunk_pitch_deg: 0.0
+  start_hold_beats: 1.0
+  start_fade_beats: 2.0
+  end_fade_beats: 2.0
+
+moves:
+  GROOVE:
+    clip: procedural:groove
+    period: 1.0
+    beats: 2
+    cycles: 2
+    amp: 0.90
+
+segments:
+  - { start_beat: 1,  end_beat: 5,  move: GROOVE, amp_start: 0.0, amp_end: 0.8 }
+  - { start_beat: 5,  end_beat: 21, move: GROOVE, amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 21, end_beat: 25, move: GROOVE, amp_start: 0.8, amp_end: 0.0 }
+
+accents:
+  joint: head_yaw
+  amp_deg: 22.0
+  calm_body: 0.40
+  ramp_beats: 0.5
+  events:
+    - { beats: [9, 10, 11, 12], signs: [1, -1, 1, -1] }

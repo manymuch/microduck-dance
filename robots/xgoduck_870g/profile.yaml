@@ -1,0 +1,52 @@
+name: xgoduck_870g
+display_name: XGO Duck 870g AI Build (HLS1910)
+xml: robot_walk.xml
+xml_backlash: robot_walk_backlash.xml
+bam_json: params/1910_m6.json
+bam_kp_fw: 5.0
+bam_vin_nom: 7.7
+backlash_deg_nom: 1.5
+stand_z: 0.139158
+sole_site_offset: 0.0029
+supermimic_clip_task: SuperMimic-GenCoord-XgoDuckHeavyRealV4Lat
+supermimic_song_task: SuperMimic-GenCoord-XgoDuckHeavyRealV9SongSafe
+soma_pkg_sub: xgo/duck_walk
+defaults:
+  max_qd_deg: 200.0
+  trunk_pitch_deg: 1.5
+  head_pitch_scale: 0.60
+  head_roll_scale: 0.80
+  neck_head_offset_deg: 0.0
+  action_alpha: 0.15
+home_14:
+  left_hip_yaw: 0.0
+  left_hip_roll: -0.0873
+  left_hip_pitch: -0.3839724354
+  left_knee: -0.0049
+  left_ankle: 0.3839724354
+  neck_pitch: 0.3491
+  head_pitch: 0.3491
+  head_yaw: 0.0
+  head_roll: 0.0
+  right_hip_yaw: 0.0
+  right_hip_roll: 0.0873
+  right_hip_pitch: 0.3839724354
+  right_knee: 0.0049
+  right_ankle: -0.3839724354
+smooth_masks:
+  leg: [1.0, 1.5707963, 0.0]
+  leg_2: [1.0, 0.0, 1.5707963]
+  neck: [0.5, 2.356, 0.887]
+  neck_pitch: [0.5, 1.58, 1.58]
+  yaw_roll_motion: [0.5, 2.0, 2.0]
+payload:
+  payload_back:
+    body: trunk_base
+    pos: [-0.065, 0.0, -0.025]
+    size: [0.036, 0.060, 0.075]
+    mass: 0.055
+  payload_head:
+    body: jaw_soft
+    pos: [0.0, 0.011, -0.040]
+    size: [0.030, 0.030, 0.030]
+    mass: 0.024

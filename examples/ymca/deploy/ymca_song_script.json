@@ -1,0 +1,1163 @@
+{
+  "version": "ymca_song_script_v6",
+  "beat_period_s": 0.465125,
+  "beat0_s": 0.165,
+  "song_duration_s": 227.184,
+  "segments": [],
+  "walk": {
+    "vx": 0.08,
+    "vx_back": 0.065,
+    "vx_kick": 0.09,
+    "kick_beats": 1.0,
+    "turn_deg": 90.0,
+    "heading_gain": 1.5,
+    "wz_max": 1.0,
+    "wz_min": 0.75,
+    "deadband_deg": 6.0,
+    "settle_beats": 1.0,
+    "ramp_up_beats": 0.5,
+    "ramp_down_beats": 1.0,
+    "march_vy": 0.1,
+    "march_first_scale": 0.5,
+    "march_vx_trim": 0.02,
+    "march_heading_gain": 1.5,
+    "march_wz_max": 0.6,
+    "march_settle_beats": 2.0,
+    "march_taper_beats": 1.0,
+    "handback_max_wait_beats": 0.75,
+    "handback_tilt_deg": 6.0,
+    "handback_gyro_rad": 0.8,
+    "model": "xgoduck_song_walk.onnx (X2_23495, 870 g walk, history 15)",
+    "note": "step segments run the 870 g X2 walk model (history 15, alphas 0.35/0.8); heading from the integrated gyro since the cue; march_in_place: X2 has no gait clock and stands still at [0,0,0], so it marks time on a lateral command flipped every half beat; v4: song walk model alphas from 'alphas', resume blend 'resume_blend_s'",
+    "alphas": [
+      0.0,
+      0.45
+    ]
+  },
+  "mouth": {
+    "motor_id": 34,
+    "events": [
+      {
+        "t": 19.264,
+        "kind": "lyric",
+        "label": "Young man #1 (bar 11 beat 1)",
+        "deg": 22.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.14,
+        "close_s": 0.2
+      },
+      {
+        "t": 23.028,
+        "kind": "lyric",
+        "label": "Young man #2 (bar 13 beat 1)",
+        "deg": 22.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.14,
+        "close_s": 0.2
+      },
+      {
+        "t": 26.748,
+        "kind": "lyric",
+        "label": "Young man #3 (bar 15 beat 1)",
+        "deg": 22.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.14,
+        "close_s": 0.2
+      },
+      {
+        "t": 34.185,
+        "kind": "lyric",
+        "label": "Young man #4 (bar 19 beat 1)",
+        "deg": 22.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.14,
+        "close_s": 0.2
+      },
+      {
+        "t": 37.927,
+        "kind": "lyric",
+        "label": "Young man #5 (bar 21 beat 1)",
+        "deg": 22.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.14,
+        "close_s": 0.2
+      },
+      {
+        "t": 41.648,
+        "kind": "lyric",
+        "label": "Young man #6 (bar 23 beat 1)",
+        "deg": 22.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.14,
+        "close_s": 0.2
+      },
+      {
+        "t": 49.0031,
+        "kind": "hit",
+        "label": "break 1",
+        "beat": 105,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 50.8636,
+        "kind": "hit",
+        "label": "chorus 1 downbeat",
+        "beat": 109,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 52.7241,
+        "kind": "letter",
+        "label": "chant 1 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 53.1893,
+        "kind": "letter",
+        "label": "chant 1 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 53.6544,
+        "kind": "letter",
+        "label": "chant 1 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 54.1195,
+        "kind": "letter",
+        "label": "chant 1 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 56.4451,
+        "kind": "letter",
+        "label": "chant 2 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 56.9102,
+        "kind": "letter",
+        "label": "chant 2 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 57.3754,
+        "kind": "letter",
+        "label": "chant 2 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 57.8405,
+        "kind": "letter",
+        "label": "chant 2 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 67.6081,
+        "kind": "letter",
+        "label": "chant 3 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 68.0733,
+        "kind": "letter",
+        "label": "chant 3 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 68.5384,
+        "kind": "letter",
+        "label": "chant 3 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 69.0035,
+        "kind": "letter",
+        "label": "chant 3 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 71.3291,
+        "kind": "letter",
+        "label": "chant 4 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 71.7943,
+        "kind": "letter",
+        "label": "chant 4 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 72.2594,
+        "kind": "letter",
+        "label": "chant 4 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 72.7245,
+        "kind": "letter",
+        "label": "chant 4 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 82.4921,
+        "kind": "hit",
+        "label": "verse 2 start",
+        "beat": 177,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 114.1206,
+        "kind": "hit",
+        "label": "chorus 2 downbeat",
+        "beat": 245,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 115.9811,
+        "kind": "letter",
+        "label": "chant 5 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 116.4463,
+        "kind": "letter",
+        "label": "chant 5 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 116.9114,
+        "kind": "letter",
+        "label": "chant 5 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 117.3765,
+        "kind": "letter",
+        "label": "chant 5 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 119.7021,
+        "kind": "letter",
+        "label": "chant 6 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 120.1673,
+        "kind": "letter",
+        "label": "chant 6 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 120.6324,
+        "kind": "letter",
+        "label": "chant 6 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 121.0975,
+        "kind": "letter",
+        "label": "chant 6 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 130.8651,
+        "kind": "letter",
+        "label": "chant 7 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 131.3303,
+        "kind": "letter",
+        "label": "chant 7 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 131.7954,
+        "kind": "letter",
+        "label": "chant 7 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 132.2605,
+        "kind": "letter",
+        "label": "chant 7 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 134.5861,
+        "kind": "letter",
+        "label": "chant 8 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 135.0512,
+        "kind": "letter",
+        "label": "chant 8 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 135.5164,
+        "kind": "letter",
+        "label": "chant 8 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 135.9815,
+        "kind": "letter",
+        "label": "chant 8 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 143.8886,
+        "kind": "hit",
+        "label": "bridge start",
+        "beat": 309,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 162.4936,
+        "kind": "hit",
+        "label": "bridge hit",
+        "beat": 349,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 171.331,
+        "kind": "hit",
+        "label": "bridge hit",
+        "beat": 368,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 176.4474,
+        "kind": "hit",
+        "label": "break 3 fill",
+        "beat": 379,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 177.3776,
+        "kind": "hit",
+        "label": "chorus 3 drop",
+        "beat": 381,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 179.2381,
+        "kind": "letter",
+        "label": "chant 9 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 179.7032,
+        "kind": "letter",
+        "label": "chant 9 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 180.1684,
+        "kind": "letter",
+        "label": "chant 9 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 180.6335,
+        "kind": "letter",
+        "label": "chant 9 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 182.9591,
+        "kind": "letter",
+        "label": "chant 10 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 183.4243,
+        "kind": "letter",
+        "label": "chant 10 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 183.8894,
+        "kind": "letter",
+        "label": "chant 10 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 184.3545,
+        "kind": "letter",
+        "label": "chant 10 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 186.6801,
+        "kind": "hit",
+        "label": "chorus 3 accent",
+        "beat": 401,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 194.1221,
+        "kind": "letter",
+        "label": "chant 11 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 194.5872,
+        "kind": "letter",
+        "label": "chant 11 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 195.0524,
+        "kind": "letter",
+        "label": "chant 11 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 195.5175,
+        "kind": "letter",
+        "label": "chant 11 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 197.8431,
+        "kind": "letter",
+        "label": "chant 12 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 198.3082,
+        "kind": "letter",
+        "label": "chant 12 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 198.7734,
+        "kind": "letter",
+        "label": "chant 12 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 199.2385,
+        "kind": "letter",
+        "label": "chant 12 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 207.1456,
+        "kind": "hit",
+        "label": "outro start",
+        "beat": 445,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      },
+      {
+        "t": 209.0061,
+        "kind": "letter",
+        "label": "chant 13 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 209.4712,
+        "kind": "letter",
+        "label": "chant 13 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 209.9364,
+        "kind": "letter",
+        "label": "chant 13 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 210.4015,
+        "kind": "letter",
+        "label": "chant 13 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 212.7271,
+        "kind": "letter",
+        "label": "chant 14 Y",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 213.1923,
+        "kind": "letter",
+        "label": "chant 14 M",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 213.6574,
+        "kind": "letter",
+        "label": "chant 14 C",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 214.1225,
+        "kind": "letter",
+        "label": "chant 14 A",
+        "deg": 24.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.06,
+        "close_s": 0.18
+      },
+      {
+        "t": 227.146,
+        "kind": "hit",
+        "label": "last beat",
+        "beat": 488,
+        "deg": 27.0,
+        "lead_s": 0.08,
+        "open_s": 0.14,
+        "hold_s": 0.1,
+        "close_s": 0.22
+      }
+    ],
+    "n_letters": 56,
+    "n_hits": 12,
+    "n_lyric": 6
+  },
+  "led": {
+    "device": "AI head fill light (white LED on the head camera/audio board), on/off only",
+    "rule": "on only inside chant intervals: one flash per letter, on at the letter's beat for half a beat",
+    "on_off_s": [
+      [
+        52.7241,
+        52.9567
+      ],
+      [
+        53.1893,
+        53.4218
+      ],
+      [
+        53.6544,
+        53.8869
+      ],
+      [
+        54.1195,
+        54.3521
+      ],
+      [
+        56.4451,
+        56.6777
+      ],
+      [
+        56.9102,
+        57.1428
+      ],
+      [
+        57.3754,
+        57.6079
+      ],
+      [
+        57.8405,
+        58.0731
+      ],
+      [
+        67.6081,
+        67.8407
+      ],
+      [
+        68.0733,
+        68.3058
+      ],
+      [
+        68.5384,
+        68.7709
+      ],
+      [
+        69.0035,
+        69.2361
+      ],
+      [
+        71.3291,
+        71.5617
+      ],
+      [
+        71.7943,
+        72.0268
+      ],
+      [
+        72.2594,
+        72.4919
+      ],
+      [
+        72.7245,
+        72.9571
+      ],
+      [
+        115.9811,
+        116.2137
+      ],
+      [
+        116.4463,
+        116.6788
+      ],
+      [
+        116.9114,
+        117.1439
+      ],
+      [
+        117.3765,
+        117.6091
+      ],
+      [
+        119.7021,
+        119.9347
+      ],
+      [
+        120.1673,
+        120.3998
+      ],
+      [
+        120.6324,
+        120.8649
+      ],
+      [
+        121.0975,
+        121.3301
+      ],
+      [
+        130.8651,
+        131.0977
+      ],
+      [
+        131.3303,
+        131.5628
+      ],
+      [
+        131.7954,
+        132.0279
+      ],
+      [
+        132.2605,
+        132.4931
+      ],
+      [
+        134.5861,
+        134.8187
+      ],
+      [
+        135.0512,
+        135.2838
+      ],
+      [
+        135.5164,
+        135.7489
+      ],
+      [
+        135.9815,
+        136.2141
+      ],
+      [
+        179.2381,
+        179.4707
+      ],
+      [
+        179.7032,
+        179.9358
+      ],
+      [
+        180.1684,
+        180.4009
+      ],
+      [
+        180.6335,
+        180.8661
+      ],
+      [
+        182.9591,
+        183.1917
+      ],
+      [
+        183.4243,
+        183.6568
+      ],
+      [
+        183.8894,
+        184.1219
+      ],
+      [
+        184.3545,
+        184.5871
+      ],
+      [
+        194.1221,
+        194.3547
+      ],
+      [
+        194.5872,
+        194.8198
+      ],
+      [
+        195.0524,
+        195.2849
+      ],
+      [
+        195.5175,
+        195.7501
+      ],
+      [
+        197.8431,
+        198.0757
+      ],
+      [
+        198.3082,
+        198.5408
+      ],
+      [
+        198.7734,
+        199.0059
+      ],
+      [
+        199.2385,
+        199.4711
+      ],
+      [
+        209.0061,
+        209.2387
+      ],
+      [
+        209.4712,
+        209.7038
+      ],
+      [
+        209.9364,
+        210.1689
+      ],
+      [
+        210.4015,
+        210.6341
+      ],
+      [
+        212.7271,
+        212.9597
+      ],
+      [
+        213.1923,
+        213.4248
+      ],
+      [
+        213.6574,
+        213.8899
+      ],
+      [
+        214.1225,
+        214.3551
+      ]
+    ]
+  },
+  "variant": "Y.M.C.A. full-song dance policy (continuous planted-foot dance, no walk segments) with v6 per-joint target clamp (clamp_deg)",
+  "song_version": "ymca_v3p1",
+  "clamp_deg": {
+    "10": [
+      -44.1,
+      42.0
+    ],
+    "11": [
+      -47.1,
+      42.3
+    ],
+    "12": [
+      -81.5,
+      44.0
+    ],
+    "13": [
+      -47.1,
+      70.7
+    ],
+    "14": [
+      -37.6,
+      84.1
+    ],
+    "20": [
+      -52.6,
+      44.3
+    ],
+    "21": [
+      -47.7,
+      44.8
+    ],
+    "22": [
+      -43.6,
+      65.8
+    ],
+    "23": [
+      -59.7,
+      45.1
+    ],
+    "24": [
+      -83.1,
+      42.4
+    ],
+    "30": [
+      -35.3,
+      47.1
+    ],
+    "31": [
+      -72.5,
+      55.0
+    ],
+    "32": [
+      -84.1,
+      62.3
+    ],
+    "33": [
+      -38.2,
+      38.1
+    ]
+  },
+  "clamp_sources": {
+    "motion": "xgoduck_ymca_870g_motion.npz",
+    "policy": "xgoduck_ymca_870g.onnx",
+    "passing_runs": 111,
+    "envelope_sets": [
+      "fixed20",
+      "rand16",
+      "rand32",
+      "rand32h",
+      "start36",
+      "plain36",
+      "neck24",
+      "neckfull12",
+      "imu24"
+    ],
+    "ref_margin_deg": 25.0,
+    "env_margin_deg": 5.0,
+    "envelope": {
+      "10": [
+        -39.1,
+        26.9
+      ],
+      "11": [
+        -42.1,
+        37.3
+      ],
+      "12": [
+        -76.5,
+        39.0
+      ],
+      "13": [
+        -42.1,
+        65.7
+      ],
+      "14": [
+        -32.6,
+        79.1
+      ],
+      "20": [
+        -47.6,
+        39.3
+      ],
+      "21": [
+        -42.7,
+        39.8
+      ],
+      "22": [
+        -38.6,
+        60.8
+      ],
+      "23": [
+        -46.9,
+        40.1
+      ],
+      "24": [
+        -78.1,
+        37.4
+      ],
+      "30": [
+        -26.7,
+        42.1
+      ],
+      "31": [
+        -67.5,
+        50.0
+      ],
+      "32": [
+        -64.6,
+        50.0
+      ],
+      "33": [
+        -31.2,
+        24.5
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+# Ready-to-deploy full-song Y.M.C.A. choreography specification (129 BPM, 227.18 s, 489 beats).
+# A pre-trained XGO Duck 870 g policy + 50 Hz reference motion + safety clamp built from this
+# choreography lives in examples/ymca/deploy/ (supply your own original Y.M.C.A. audio and lock
+# its beat grid with `duck-align`).
+# SOMA/BONES-SEED mocap clips are NOT distributed here; swap any clip to `procedural:groove`
+# to test rebuilding from scratch without external mocap files.
+robot: xgoduck_870g
+fps: 50.0
+tail_s: 1.0
+
+options:
+  max_qd_deg: 200.0
+  global_amp: 1.0
+  head_pitch_scale: 0.60
+  head_roll_scale: 0.80
+  trunk_pitch_deg: 1.5
+  neck_head_offset_deg: 0.0
+  start_hold_beats: 1.0
+  start_fade_beats: 4.0
+  end_fade_beats: 2.0
+
+moves:
+  HG:  { clip: dance_vouge_hips_hips_sides_R_fast_001__A318.npz,     period: 2.00, beats: 4, cycles: 2, amp: 0.85 }
+  OJ:  { clip: victory_dance_orange_justice_180_R_002__A323.npz,     period: 0.98, beats: 2, cycles: 4, amp: 0.85 }
+  OJF: { clip: victory_dance_orange_justice_180_R_fast_002__A307.npz, period: 0.84, beats: 2, cycles: 4, amp: 0.85 }
+  FL:  { clip: dance_floss_002__A464.npz,                            period: 0.60, beats: 2, cycles: 4, amp: 0.80 }
+  RD:  { clip: victory_dance_robot_dance_180_R_001__A322.npz,        period: 1.12, beats: 2, cycles: 4, amp: 0.90 }
+  HA:  { clip: dance_basic_head_accent_sides_R_001__A307.npz,        period: 1.30, beats: 4, cycles: 2, amp: 0.85 }
+
+segments:
+  - { start_beat: 1,   end_beat: 9,   move: RD,  amp_start: 0.0, amp_end: 0.6 }  # intro ease-in
+  - { start_beat: 9,   end_beat: 41,  move: RD,  amp_start: 0.6, amp_end: 0.8 }  # intro groove
+  - { start_beat: 41,  end_beat: 105, move: HG,  amp_start: 1.0, amp_end: 1.0 }  # verse 1 ("Young man...")
+  - { start_beat: 105, end_beat: 109, move: HA,  amp_start: 0.8, amp_end: 0.8 }  # break 1
+  - { start_beat: 109, end_beat: 125, move: OJ,  amp_start: 1.0, amp_end: 1.0 }  # chorus 1 (Y-M-C-A chants 113, 121)
+  - { start_beat: 125, end_beat: 141, move: FL,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 141, end_beat: 157, move: OJ,  amp_start: 1.0, amp_end: 1.0 }  # chorus 1 (Y-M-C-A chants 145, 153)
+  - { start_beat: 157, end_beat: 177, move: HG,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 177, end_beat: 241, move: HA,  amp_start: 1.0, amp_end: 1.0 }  # verse 2
+  - { start_beat: 241, end_beat: 245, move: HA,  amp_start: 0.8, amp_end: 0.8 }  # break 2
+  - { start_beat: 245, end_beat: 261, move: OJ,  amp_start: 1.0, amp_end: 1.0 }  # chorus 2 (Y-M-C-A chants)
+  - { start_beat: 261, end_beat: 277, move: FL,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 277, end_beat: 293, move: OJ,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 293, end_beat: 309, move: HG,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 309, end_beat: 341, move: RD,  amp_start: 1.0, amp_end: 1.0 }  # bridge breakdown
+  - { start_beat: 341, end_beat: 377, move: OJF, amp_start: 1.0, amp_end: 1.0 }  # bridge build-up
+  - { start_beat: 377, end_beat: 381, move: HA,  amp_start: 0.8, amp_end: 0.8 }  # break 3
+  - { start_beat: 381, end_beat: 397, move: OJ,  amp_start: 1.0, amp_end: 1.0 }  # chorus 3 (Y-M-C-A chants)
+  - { start_beat: 397, end_beat: 413, move: FL,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 413, end_beat: 429, move: OJ,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 429, end_beat: 445, move: HG,  amp_start: 1.0, amp_end: 1.0 }
+  - { start_beat: 445, end_beat: 461, move: HG,  amp_start: 0.8, amp_end: 0.8 }  # outro accents
+  - { start_beat: 461, end_beat: 481, move: HG,  amp_start: 0.8, amp_end: 0.0 }  # wind down to HOME
+
+accents:
+  from_timeline_key: chants
+  joint: head_yaw
+  amp_deg: 25.0
+  calm_body: 0.35
+  ramp_beats: 0.75

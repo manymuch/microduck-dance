@@ -1,0 +1,31 @@
+{
+  "version": "ymca_song_v6_deploy",
+  "song": "Y.M.C.A. (Village People \u2014 supply your own audio and align with duck-align)",
+  "robot": "xgoduck_870g",
+  "model": "xgoduck_ymca_870g.onnx",
+  "motion": "xgoduck_ymca_870g_motion.npz",
+  "script": "ymca_song_script.json",
+  "timeline": "../timeline.json",
+  "song_alpha": 0.15,
+  "clamp_required": true,
+  "motion_seconds": 228.18,
+  "song_seconds": 227.184,
+  "bpm": 129.0,
+  "chants": 14,
+  "mouth_events": 74,
+  "led_flashes": 56,
+  "validation_summary": {
+    "fit32_survival": "29/32 (90.6%)",
+    "fixed20_survival": "20/20 (100%)",
+    "rand32_survival": "32/32 (100%)",
+    "median_tilt_err_deg": 1.17,
+    "median_unplanned_foot_lifts_5mm": 0.0,
+    "chant_head_shake_ratio": 0.98
+  },
+  "sha256": {
+    "xgoduck_ymca_870g.onnx": "4510eee99851008e6d96ba8fdeec0abefaaa1481b57bf15f1c44ebfef27e7947",
+    "xgoduck_ymca_870g_motion.npz": "bfb2f6a13c875cf84ac721ffaa9b9ed19dd21db0d5419d1c0d068320e281c6e8",
+    "ymca_song_script.json": "0d43899a3cac87859efb84790e35ed4d3c9b8cc5f9f1235548de8ca7222704bf",
+    "timeline.json": "99c589a0aede0809c5a67fe4d9b2802291ed705c6df8825bcd4d62c42a8305c8"
+  }
+}
