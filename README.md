@@ -135,4 +135,3 @@ uv run duck-build \
   - [Rhoban/bam](https://github.com/Rhoban/bam)
   - [NVIDIA/soma-retargeter](https://github.com/NVIDIA/soma-retargeter)
   - [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl) & [LuwuDynamics/xgoduck_rl](https://github.com/LuwuDynamics/xgoduck_rl)
-- No copyrighted audio files, restricted mocap files, or third-party STL binaries are committed to this repository.
