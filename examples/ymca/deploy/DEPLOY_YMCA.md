@@ -1,81 +1,35 @@
-# Ready-to-Deploy Y.M.C.A. Full-Song Dance (XGO Duck 870 g)
+# Integrating Y.M.C.A. with XGO Duck
 
-This directory contains a **ready-to-deploy, hardware-validated** full-song dance policy (`3:47`, `129 BPM`, 489 beats, 14 four-beat **Y-M-C-A** head-shake + LED + beak chants) trained with SuperMimic on the **XGO Duck 870 g (AI build)**.
+## Compatibility
 
-> **Audio note:** Copyrighted music is **not** included in this repository. Supply your own copy of Village People's *"Y.M.C.A."* (`ymca.mp3`) and run `duck-align` below so your pressing's tempo (~127–129 BPM) and intro length lock onto the exact beat grid with **zero retraining**.
+This package supplies the motion controller. An XGO host must provide calibrated IMU and motor feedback, command dispatch, audio playback and safety supervision. It does not include firmware, a web app or an automatic motor launcher. A stock single-model loader cannot run the complete performance.
 
----
+Complete the [offline checks](../README.md) on a PC first. Back up your host source, configuration, models, calibration and boot selection. With the robot supported and torque disabled, copy the **whole** `examples/ymca` directory into your application as a Python package named `ymca`. Keep `timeline.json` next to `deploy/`. Use Python 3.10+, NumPy and ONNX Runtime. The host owns the aligned WAV and its playback clock.
 
-## Included Files
+## Connect the control loop
 
-| File | Size | Purpose |
-|---|---:|---|
-| `xgoduck_ymca_870g.onnx` | 2.8 MB | Slim `[1, 668] -> [1, 14]` 50 Hz dance policy (`action_alpha = 0.15`) |
-| `xgoduck_ymca_870g_motion.npz` | 3.1 MB | 50 Hz 28-DoF backlash reference motion (11,410 frames, `228.18 s`) |
-| `ymca_song_script.json` | 18 KB | v6 per-joint safety clamp (`clamp_deg`), 56 Y-M-C-A LED flashes, 74 mouth cues |
-| `manifest.json` | 1.2 KB | SHA-256 checksums and simulation benchmark summary |
-| `../timeline.json` | 23 KB | Beat grid (`129.00 BPM`, `beat0_s = 0.165 s`, Chorus 1 `"Y"` at `52.724 s`) |
+```python
+from ymca.deploy.runtime.session import Session
 
-**Validation summary (MuJoCo + BAM HLS1910 + 50–65 ms lag + ±3° gear backlash):**
-- `fixed20`: **20/20 (100%)** | `rand32`: **32/32 (100%)** | `fit32` (robot-fitted hard suite): **29/32 (90.6%)**
-- Median tilt error vs. reference: **1.17°** | Unplanned foot lifts (>= 5 mm): **0.00** | Chant head-shake ratio: **0.98×**
-- Proven on real XGO Duck 870 g hardware (head-sway correlation vs. REAL-LAT sim `r = 0.86–0.89`, lag `< 30 ms`).
-
----
-
-## Step 1 — Get *"Y.M.C.A."* Audio & Beat-Lock It (Zero Retraining)
-
-Get your own copy of Village People's *"Y.M.C.A."* (`ymca.mp3`) via the official release links:
-- **Official release hub (all stores/platforms):** https://VillagePeople.lnk.to/YMCA
-- **Amazon Music (MP3 / streaming):** https://music.amazon.com/tracks/B00JNOL4I6
-- **Apple Music / iTunes (*Cruisin'*, 1978):** https://music.apple.com/us/song/y-m-c-a/1443926626
-- **Official 1978 Music Video (YouTube):** https://www.youtube.com/watch?v=CS9OO0S5w2k
-
-Original 1978 pressings of *"Y.M.C.A."* run around `127.0–127.8 BPM`, and 7" single edits vs. album versions have slightly different intro lengths. `duck-align` applies a ~1% pitch-preserving `ffmpeg atempo` match and aligns Chorus 1's first **"Y"** to beat 113 (`52.724 s`):
-
-```bash
-# Auto-detect BPM and align beat 0:
-uv run duck-align \
-  --audio /path/to/ymca.mp3 \
-  --timeline examples/ymca/timeline.json \
-  --out ymca_22k_mono.wav
-
-# Recommended if your pressing has a shorter/longer intro (pass the exact second of the first "Y" in Chorus 1):
-uv run duck-align \
-  --audio /path/to/ymca.mp3 \
-  --timeline examples/ymca/timeline.json \
-  --first-chant-s 53.40 \
-  --out ymca_22k_mono.wav
+dance = Session()  # verifies the manifest and loads the ensemble once
+# Integrate dance.walk as the host's ordinary Walk policy before a trial.
+# Register dance.song as host.song_policy and use the same recording clock.
 ```
 
-Upload `ymca_22k_mono.wav` to the robot's onboard speaker (or play an `.mp3` generated the same way from an external speaker using `SongClock` cue sync).
+1. Run `dance.walk` in normal Walk before cueing. Feed `dance.song.observe_idle(gravity, gyro_rad_s)` at 50 Hz during quiet standing. Preserve the same Walk instance and history. Pass gravity in body coordinates with upright Z near −1, and gyro in radians per second.
+2. The host adapter must satisfy [guard](runtime/__init__.py) on every tick. It reads live feedback, IMU timestamps, command age, battery state, encoder episodes, recovery, stall and motion ownership. [The test fixture](../verify.py) documents the field names and units. Never use synthetic values on hardware. Keep the host's low-voltage timer, overcurrent protection, watchdog, torque-off control and independent stop path active.
+3. From stable powered Walk with neutral sticks, call `dance.start(host, now)` at the cue. Use monotonic seconds for `now`. Start audio and advance `elapsed` from the same cue, compensating for known playback latency. Never seek or restart mid-song.
+4. At 50 Hz call `dance.tick(host, now, elapsed, angles_deg, vels_deg)`. Both vectors contain 15 calibrated channels in servo order 10–14, 20–24, 30–34. Inputs use degrees and degrees per second. Send the returned absolute degree targets through the normal safety layer once, then call `dance.sent(dispatch_time)` on successful dispatch. Route `dance.light` to the head LED on state changes. Motor 34 is already included. Keep the raw policy history separate from clamped targets.
+5. Continue the motion clock to 228.18 s for the final settle even after audio ends. On a normal end the next target is `None`. On operator cancellation call `dance.cancel()` immediately. Stop audio, switch off the LED, stop submitting dance commands and return ownership to neutral Walk through the host's normal transition. On any exception or alarm, stop the session and follow the host fault path. Never re-enable torque automatically.
 
----
+## Commissioning and rollback
 
-## Step 2 — Local CPU MuJoCo Verification (Optional, ~30 s)
+Verify the package in shadow mode first. Check the robot's calibration, foot contact, servo diagnostics, command rate and stop controls. Run the host's standing and walking load checks using [preflight_song.py](../../../runtime/preflight_song.py) and a compatible feedback capture. A static package check alone cannot validate the robot. Test cancellation before trying steps. Start on a clear, level, firm surface with fall protection. Review [the yoga-mat failure](../validation/RESULTS.md) before choosing a surface.
 
-Verify the exact ONNX, motion `.npz`, and safety clamp on your laptop before touching hardware:
+If recording is enabled, connect the host recorder before the cue so the begin event captures the Walk history. Use a complete NPZ recording and run from the repository root
 
 ```bash
-uv run duck-validate \
-  --robot xgoduck_870g \
-  --onnx examples/ymca/deploy/xgoduck_ymca_870g.onnx \
-  --motion examples/ymca/deploy/xgoduck_ymca_870g_motion.npz \
-  --clamp examples/ymca/deploy/ymca_song_script.json \
-  --suite reallat
+python runtime/trace_check.py /path/to/recording.npz --version ymca
 ```
 
----
-
-## Step 3 — Safe Hardware Deployment Checklist
-
-1. **Copy files to the robot controller:**
-   - `examples/ymca/deploy/xgoduck_ymca_870g.onnx`
-   - `examples/ymca/deploy/xgoduck_ymca_870g_motion.npz`
-   - `examples/ymca/deploy/ymca_song_script.json`
-   - `examples/ymca/timeline.json` (as `ymca_timeline.json`)
-   - `runtime/` (`song_dance.py`, `preflight_song.py`, `trace_check.py`, `song_trace.py`, `kin_tilt.py`, `rl_core.py`)
-2. **Pre-flight IMU & servo check (required):** Stand the duck on a flat floor and run `python3 preflight_song.py`. Do **not** launch if IMU vs. leg-kinematic tilt disagrees by more than `±3°` or battery voltage is below `7.0 V`.
-3. **First dry run & trace verification (required):** Run the first test with a spotter/catch ready, record a trace with `song_trace.py`, and run `python3 trace_check.py` to confirm the controller's commanded motor targets match offline ONNX replay bit-for-bit (and that `clamp_deg` is active while `prev_action` in `obs[34:48]` stays unclamped).
-
-> **Want to run Y.M.C.A. on Pollen MicroDuck (`microduck`) instead?** Because MicroDuck uses lighter links (`stand_z = 0.1200 m`) and Dynamixel XL330 servos, swap `robot: microduck` in `examples/ymca/choreo.yaml` (set `trunk_pitch_deg: 0.0`, `head_pitch_scale: 0.85`), rebuild with `duck-build`, and train with `ROBOT=microduck bash scripts/train_song.sh`.
+This compares the 14 body targets and available sent commands. Verify LED and mouth timing separately. Preserve failed recordings. For rollback, stop the show, support the robot, disable torque, restore the matched host and assets from backup, then verify idle feedback before enabling motion.

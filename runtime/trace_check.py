@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Deployment check of a recorded song run (song v6: v3.1 / v5.1).
-
-1. Full-song flight-recorder file (python/song_traces/song_trace_*.npz, written after every song run): replays the run
-   tick by tick through this package's runtime (ONNX + SongPerformer + the script's joint-range clamp) from the recorded
-   policy inputs and compares (a) the replayed targets with the recorded tick targets and (b) the tick targets with the
-   commands the controller sent to the MCU. Also reports clamp activations, control-loop gaps, the servo rail, right-knee
-   tracking, recorder drops and how the run ended.
-2. Legacy recorder export (dir / zip / trace.json from POST /api/dance/record, 20 s): rebuilds the observation from the
-   MCU feedback like the v5 check (now with the clamp).
-usage: python3 trace_check.py <trace> [--version v3.1|v5.1] [--tol 0.05]   exit 0 = every dance tick matches."""
+"""Replay a local flight recording. Use --version ymca for the bundled performance."""
 import argparse, json, sys
 from pathlib import Path
 import numpy as np
@@ -18,17 +9,23 @@ sys.path.insert(0, str(HERE))
 MOTOR_IDS = [10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34]
 NAMES = ['L_hip_yaw', 'L_hip_roll', 'L_hip_pitch', 'L_knee', 'L_ankle', 'R_hip_yaw', 'R_hip_roll', 'R_hip_pitch', 'R_knee', 'R_ankle',
          'neck', 'head_pitch', 'head_yaw', 'head_roll', 'mouth']
-MANIFESTS = {'v5.1': 'song_dance_manifest_v5p1.json', 'v3.1': 'song_dance_manifest_v3p1.json'}
-
+YMCA = HERE.parent / 'examples' / 'ymca'
 
 def _manifest(version):
-    for tag, m in MANIFESTS.items():
-        if (version is None or version == tag) and (HERE / m).is_file():
-            return json.loads((HERE / m).read_text())
+    if version=='ymca':
+        return json.loads((YMCA/'deploy/manifest.json').read_text())
+    for path in sorted(HERE.glob('song_dance_manifest_*.json'),reverse=True):
+        data=json.loads(path.read_text())
+        if version is None or data['song_version']==version:
+            return data
     sys.exit(f'no installed manifest for version {version!r}')
 
-
 def _performer(man):
+    if man['song_version']=='ymca':
+        sys.path.insert(0,str(YMCA))
+        from deploy.runtime import load, song_dance
+        song,_=load()
+        return song_dance,song.perf
     import song_dance as SD
     pol = SD.SongDancePolicy()
     ok, msg = pol.load(str(HERE / man['model']), str(HERE / man['motion']))
@@ -44,7 +41,7 @@ def check_npz(path, version, tol):
     ctx = meta.get('context', {}); ver = version or ctx.get('version')
     man = _manifest(ver)
     print(f"trace {Path(path).name}: version {ctx.get('version')} model {ctx.get('model')} | checking with {man['song_version']} {man['model']}")
-    if ctx.get('model') and ctx['model'] != man['model']:
+    if ctx.get('model') and Path(ctx['model']).name != Path(man['model']).name:
         print(f"FAIL: the trace was recorded with {ctx['model']}, the installed {man['song_version']} is {man['model']}"); return 1
     T, F, X = S.get('tick', {}), S.get('feedback', {}), S.get('sent', {})
     if not len(T.get('t', [])):
@@ -53,13 +50,26 @@ def check_npz(path, version, tol):
     beg = [e for e in meta['events'] if e['event'] == 'begin']
     if beg:
         b = beg[0]; perf.pol.idle_bias_z = b['idle_bias_z']; perf.idle_gyro_bias = np.asarray(b['idle_gyro_bias']); perf._idle_grav = b['idle_grav']
+        if ver == 'ymca':
+            if 'walk_history' not in b:
+                sys.exit('Missing initial Walk history. Cannot reproduce this recording exactly.')
+            perf.pol.idle_samples.extend(b['idle_samples'])
+            if b['walk_history'] is not None:
+                perf.walk.hist[:]=b['walk_history']
+                perf.walk.hist_empty=False
+            perf.walk.prev_action[:]=b['walk_action']
+            perf.walk._act_filt[:]=b['walk_filter']
         perf.begin(b['song_t'])
     else:
+        if ver == 'ymca':
+            sys.exit('Missing song start state')
         print('WARN: no begin event (pre-cue state unknown): small yaw-estimate differences possible'); perf.begin(float(T['song_t'][0]))
     n = len(T['t']); diff = np.zeros(n); dance = T['mode'] == 1
     for i in range(n):
+        perf.pol.song_time = float(T["song_t"][i])
         tgt, info = perf.tick(list(T['in_grav'][i]), list(T['in_gyro'][i]), list(T['in_angles_deg'][i]), list(T['in_vels_deg'][i]), float(T['song_t'][i]))
         diff[i] = float(np.abs(np.asarray(tgt[:14], float) - T['target_deg'][i, :14]).max())
+    if not np.isfinite(diff).all(): return 1
     bad = np.where(diff > tol)[0]
     print(f'{n} song ticks ({dance.sum()} dance), song time {T["song_t"][0]:.2f}-{T["song_t"][-1]:.2f} s: replay == recorded targets '
           f'within {tol} deg on {n - len(bad)} ticks (max {diff.max():.4f} deg)')
@@ -82,7 +92,7 @@ def check_npz(path, version, tol):
     cm = T['clamp_mask'].astype(int)
     hits = [(MOTOR_IDS[k], int(((cm >> k) & 1).sum())) for k in range(14) if ((cm >> k) & 1).any()]
     print(f'clamp activations: {int((cm != 0).sum())} ticks' + (f' (motor: ticks) {hits}' if hits else ''))
-    dt = np.diff(T['t']) * 1e3
+    dt = np.diff(T['t']) * 1e3 if n > 1 else np.array([np.nan])
     print(f'control ticks: median {np.median(dt):.1f} ms, p99 {np.percentile(dt, 99):.1f}, max {dt.max():.1f}; gaps >= 60 ms: {int((dt >= 60).sum())}; '
           f'inference median {np.median(T["infer_ms"]):.2f} ms max {T["infer_ms"].max():.2f}')
     if len(F.get('t', [])):
@@ -95,12 +105,14 @@ def check_npz(path, version, tol):
     print(f"recorder: dropped {meta.get('dropped')}, errors {meta.get('recorder_errors')} {meta.get('recorder_last_error') or ''}")
     ends = [e for e in meta['events'] if e['event'] == 'song_end']
     print('song end:', ends[0].get('reason') if ends else 'not recorded')
-    print('PASS: the controller sent exactly the validated runtime targets.' if rc == 0 else 'FAIL')
+    print('PASS: checked available body targets within tolerance.' if rc == 0 else 'FAIL')
     return rc
 
 
 def check_json(path, version, tol, show=12):
-    """Legacy 20 s recorder export (v5 check, with the v6 clamp)."""
+    """Legacy 20 s recorder export."""
+    if version=='ymca':
+        sys.exit('YMCA requires a full NPZ recording')
     from capture_io import load_capture
     man = _manifest(version)
     SD, perf = _performer(man)

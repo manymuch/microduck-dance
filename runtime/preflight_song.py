@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Pre-flight check for the full-song dance runtime (v6) on the robot. Read only, except --load-test --drive (below).
+"""Pre-flight check for the full-song dance runtime on the robot. Read only, except --load-test --drive (below).
 
   python3 preflight_song.py --static .                       # files / hashes / forbidden song-target add-ons in controller.py
   python3 preflight_song.py --capture <dir|zip>             # >= 3 s of the duck STANDING STILL in Walk (zero command) on a
                                                              # level floor, recorded with the trace recorder
-  python3 preflight_song.py --live http://127.0.0.1:9527    # the same from GET /api/song_dance/preflight (v5 controller patch)
+  python3 preflight_song.py --live http://127.0.0.1:9527    # the same from GET /api/song_dance/preflight
   python3 preflight_song.py ... --write-calibration NEW.json # also write a corrected IMU calibration record (see DEPLOY.md 4)
   python3 preflight_song.py --live URL --load-test [--drive]  # + HARDWARE check under load: 5 s of feedback while the duck
                                                              # walks forward ~2.5 s and stops (--drive sends the walk command
                                                              # itself: POST /api/command twist [0.15,0,0], web input source);
                                                              # FAIL if the servo rail drops below 7.2 V or the right knee
                                                              # (ID 23) tracks badly (see LOAD_* below)
-Hardware checks (v6, after the 2026-12-09 run: right knee ID 23 suspected, rail sag to 6.1 V): right knee standing error
+Hardware checks (after the 2026-12-09 run: right knee ID 23 suspected, rail sag to 6.1 V): right knee standing error
 <= 4.0 deg (FAIL; WARN > 3.0), rail >= 7.4 V standing, and with --load-test the rail stays >= 7.2 V and the right knee's
 tracking error is not much worse than the left knee's.
 
 IMU check: with both soles flat on a level floor the leg joint angles fix the trunk tilt (kin_tilt.py, the training model).
 The IMU gravity the policy sees must agree with it: |pitch| <= 3.0 deg, |roll| <= 2.5 deg. On 2026-12-08 the recalibrated
-IMU read -3.5 / -4.1 deg where the legs said +3.6 / -0.7 (error ~7 deg) and v4 fell forward 1.3 s into the song.
+IMU read -3.5 / -4.1 deg where the legs said +3.6 / -0.7 (error ~7 deg) and the robot fell forward 1.3 s into the song.
 Exit status 0 = all checks passed; every FAIL line says what to fix."""
 import argparse, hashlib, json, math, re, sys, threading, time, urllib.request
 from pathlib import Path
@@ -34,8 +34,11 @@ PITCH_TOL, ROLL_TOL = 3.0, 2.5
 RK_STAND_FAIL, RK_STAND_WARN = 4.0, 3.0          # right knee (ID 23) standing |target - measured|, deg
 LOAD_VMIN = 7.2                                   # servo rail must stay >= this during the load test, V
 LOAD_RK_P95, LOAD_RK_VS_LK = 12.0, 4.0            # right knee |target - measured| p95 <= 12 deg and median <= left + 4 deg
-VERSIONS = (('ymca', 'manifest.json'), ('v5.1', 'song_dance_manifest_v5p1.json'), ('v3.1', 'song_dance_manifest_v3p1.json'))
-# song-target modifications the validated v5 runtime does not have (any of them changed v4's behaviour on the robot)
+def manifests(folder):
+    for path in [folder/'manifest.json', *sorted(folder.glob('song_dance_manifest_*.json'))]:
+        if path.is_file():
+            yield json.loads(path.read_text())['song_version'], path.name
+
 FORBIDDEN = [r'DANCE_INTRO_TARGET_RATE', r'DANCE_TARGET_RATE', r'DANCE_ENTRY_BLEND', r'DANCE_TILT_ERROR', r'DANCE_MAX_BODY_TILT',
              r'DANCE_FORWARD_GOAL_CAP', r'forward_pitch_cap', r'DANCE_PITCH_LOOKAHEAD', r'DANCE_MAX_FORWARD_PITCH', r'DANCE_MAX_BACKWARD_PITCH',
              r'DANCE_INTRO_MAX_TILT_CHANGE', r'DANCE_INTRO_MAX_BACKWARD_CHANGE', r'DANCE_MAX_ROLL', r'8\s*\*\s*(np\.|math\.)?tanh']
@@ -52,7 +55,7 @@ def check(name, ok, detail='', warn_only=False):
 def static(rt):
     rt = Path(rt)
     found = 0
-    for tag, mname in VERSIONS:
+    for tag, mname in manifests(rt):
         if not (rt / mname).is_file():
             continue
         found += 1
@@ -63,15 +66,19 @@ def static(rt):
         scr = json.loads((rt / man['script']).read_text()) if (rt / man['script']).is_file() else {}
         cl = scr.get('clamp_deg') or {}
         check(f'{tag}: script carries the joint-range clamp for all 14 servos', len(cl) == 14 and all(a < b for a, b in cl.values()))
-        check(f'{tag}: script has no walk / march segments (v3.1 / v5.1 are dance-only)', len(scr.get('segments', [1])) == 0)
-    check('at least one song version installed (song_dance_manifest_v3p1.json / _v5p1.json)', found > 0)
+        check(f'{tag}: script has no walk / march segments', len(scr.get('segments', [1])) == 0)
+    check('song manifest installed', found > 0)
+    if (rt / 'runtime/session.py').is_file() and (rt / 'manifest.json').is_file():
+        # Bundle-only mode cannot establish the state of a controller or hardware.
+        print('Package hashes checked. Host integration and physical preflight remain separate.')
+        return
     ctrl = rt / 'controller.py'
     if ctrl.is_file():
         src = ctrl.read_text(errors='replace')
         hits = sorted({pat for pat in FORBIDDEN if re.search(pat, src)})
         check('controller.py has no song-target add-ons (rate limiters, entry blends, tilt guards, pitch-goal softening)',
               not hits, ', '.join(hits))
-        check('controller.py carries the v6 song patch (versions, clamp-capable runtime, flight recorder)',
+        check('controller.py carries the song patch (versions, clamp-capable runtime, flight recorder)',
               'SONG_TRACE = True' in src and 'def select_song_version' in src and 'def song_preflight' in src)
         check('controller.py does not carry an older song patch', "SONG_MODEL = 'xgoduck_song_870g_v" not in src)
     else:
@@ -182,7 +189,7 @@ def corrected_calibration(old, raw_acc, kin_grav):
     """New 'offset' record: acc_offset = 9.8 * g_legs - raw so that the standing pose reads the leg tilt (gyro zero kept)."""
     new = dict(old)
     new['acc_offset_ms2'] = [float(9.8 * g - a) for g, a in zip(kin_grav, raw_acc)]
-    new['note'] = 'song v6 preflight: acc offset from the leg kinematics in the walk stance (level floor)'
+    new['note'] = 'song preflight: acc offset from the leg kinematics in the walk stance (level floor)'
     return new
 
 

@@ -2,38 +2,43 @@
 
 **Agent-first, minimal-code toolkit for making Pollen MicroDuck and XGO Duck dance to any song** using **SOMA Retargeter → SuperMimic Differentiable World-Model RL → 50 Hz ONNX sim-to-real**.
 
-<p align="center">
-  <a href="assets/microduck_dancing.mp4">
-    <img src="assets/demo.gif" alt="Real XGO Duck 870 g vs. latency-matched MuJoCo simulation dancing" width="680" />
-  </a>
-  <br />
-  <em>Real XGO Duck 870 g vs. latency-matched MuJoCo simulation (Orange Justice → beat-locked chant + LED → Floss). <a href="assets/microduck_dancing.mp4"><strong>Watch full 22 s MP4 with audio</strong></a></em>
-</p>
+## Try Y.M.C.A. on XGO Duck
 
-Instead of a heavy GUI or hard-coding one script per song, `microduck-dance` provides ~8 small deterministic CLI tools, a declarative per-song `choreo.yaml`, a general **`CHOREOGRAPHY.md`** guide, a **ready-to-deploy Y.M.C.A. dance policy** (`examples/ymca/deploy/`), and an **`AGENTS.md` playbook** so your AI coding agent (Claude Code, Codex, Cursor, Devin) can take **any `.mp3`/`.wav`** and handle beat analysis, choreography authoring, 1-GPU SuperMimic training, hardware-realistic validation, and safe deployment.
+[Open the example](examples/ymca/) · [Integration guide](examples/ymca/deploy/DEPLOY_YMCA.md) · [Test results](examples/ymca/validation/RESULTS.md)
 
----
+The included **878 g walking-foot XGO Duck** controller balances throughout the dance. It marches for 12 beats, steps forward six times and back six times, and coordinates head turns, beak movements and light cues across 14 Y-M-C-A chants.
 
-## Ready-to-Deploy Example: Original "Y.M.C.A." (Zero Training)
+Start with a silent CPU check from the repository root. Python 3.10+ and a Linux PC are sufficient. The check runs all seven networks without connecting to a robot.
 
-Want to test a full `3:47` (129 BPM, 14 four-beat **Y-M-C-A** head-shake + LED + beak chants) dance right away on an **XGO Duck 870 g**?
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[audio]'
+python examples/ymca/verify.py
+python examples/ymca/test_session.py
+```
 
-`examples/ymca/deploy/` ships the hardware-validated `xgoduck_ymca_870g.onnx` (`2.8 MB`), 50 Hz `xgoduck_ymca_870g_motion.npz` (`3.1 MB`), and v6 per-joint safety clamp (`ymca_song_script.json`).
+### Add your own recording
 
 1. **Get the audio:** Download or purchase Village People's *"Y.M.C.A."* (`ymca.mp3`) from the official release links:
    - Official multi-store page: [VillagePeople.lnk.to/YMCA](https://VillagePeople.lnk.to/YMCA) ([Apple Music](https://music.apple.com/us/song/y-m-c-a/1443926626) · [Amazon Music](https://music.amazon.com/tracks/B00JNOL4I6) · [Official 1978 YouTube Video](https://www.youtube.com/watch?v=CS9OO0S5w2k))
 2. **Beat-lock to the 129 BPM dance grid (zero retraining):**
 
 ```bash
-uv run duck-align \
+duck-align \
   --audio /path/to/ymca.mp3 \
   --timeline examples/ymca/timeline.json \
   --out ymca_22k_mono.wav
 ```
 
-See **`examples/ymca/deploy/DEPLOY_YMCA.md`** for local MuJoCo verification (`duck-validate`) and the hardware pre-flight checklist.
+Check that your recording matches the 3:47 arrangement. The [integration guide](examples/ymca/deploy/DEPLOY_YMCA.md) explains the audio clock, preflight, stop handling and the controller interface. The real robot completed the full body motion once without assistance. The public YMCA cues were tested offline.
 
----
+<details>
+<summary>Earlier hardware and simulation demonstration (870 g training profile)</summary>
+
+![Earlier XGO Duck and simulated dance](assets/demo.gif)
+
+</details>
 
 ## One-Line AI Agent Prompt
 
@@ -83,7 +88,7 @@ Any Song (.mp3/.wav)          Optional Human Mocap (.bvh)
 
 ---
 
-## Quickstart (Zero-Dataset Smoke Test)
+## Training smoke test with procedural motion
 
 Prerequisites: Linux + NVIDIA GPU (CUDA 12+, 24 GB VRAM recommended for 4096 envs; 16 GB works with `NUM_ENVS=2048`), `git`, [`uv`](https://docs.astral.sh/uv/).
 
@@ -103,12 +108,12 @@ NUM_ENVS=256 MAX_ITERS=100 SAVE_INTERVAL=50 \
 bash ../../scripts/train_clip.sh
 ```
 
-To build a full beat-locked dance from `examples/smoke_groove/choreo.yaml` (zero mocap required):
+To build a full beat-locked dance from `tests/fixtures/smoke_groove/choreo.yaml` (zero mocap required):
 
 ```bash
 uv run duck-build \
-  --choreo ../../examples/smoke_groove/choreo.yaml \
-  --timeline ../../examples/smoke_groove/timeline.json \
+  --choreo ../../tests/fixtures/smoke_groove/choreo.yaml \
+  --timeline ../../tests/fixtures/smoke_groove/timeline.json \
   --out ../assets/motions/smoke_song_backlash28.npz
 ```
 
@@ -131,7 +136,7 @@ uv run duck-build \
   - `sync_video.py` (`duck-sync`): optional band-limited GCC-PHAT phone-video-to-song audio sync
 - `robots/` — `microduck/` and `xgoduck_870g/` profiles, MJCFs, and BAM servo parameter JSONs (official STLs fetched by `bootstrap.sh`)
 - `runtime/` — 50 Hz CPU `onnxruntime` dance player (`song_dance.py`), IMU pre-flight check (`preflight_song.py`), and ONNX replay verifier (`trace_check.py`)
-- `examples/` — `smoke_groove/` (zero-dataset runnable example) and `ymca/` (129 BPM full-song `choreo.yaml`, `timeline.json`, and ready-to-deploy `deploy/` XGO Duck 870 g ONNX + motion + clamp package; supply your own audio)
+- `examples/ymca/` — the complete 878 g performance, models, cue sheet and validation results.
 
 ---
 

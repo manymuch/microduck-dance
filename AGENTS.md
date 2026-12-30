@@ -4,7 +4,7 @@ You are an AI coding agent helping a user choreograph, train, validate, and safe
 
 Keep code changes minimal. Almost every song only requires editing a declarative `choreo.yaml` and running the deterministic CLI tools in `duckdance/`. Read `CHOREOGRAPHY.md` for detailed musical phrasing, move selection, physical duck constraints, and zero-retrain audio alignment (`duck-align`).
 
-> **Zero-training fast path (Y.M.C.A. on `xgoduck_870g`):** If the user wants to deploy *"Y.M.C.A."* on an XGO Duck 870 g immediately, use the ready-to-deploy policy in `examples/ymca/deploy/` and run `duck-align` on their `ymca.mp3` (see `examples/ymca/deploy/DEPLOY_YMCA.md`).
+> **Y.M.C.A. on the 878 g walking-foot XGO Duck.** Start with `python examples/ymca/verify.py` and `python examples/ymca/test_session.py`. Follow [the deployment guide](examples/ymca/deploy/DEPLOY_YMCA.md) for local audio, preflight and integration. Keep the matched ensemble together. The general training instructions below apply to new dances.
 
 ---
 
@@ -12,7 +12,7 @@ Keep code changes minimal. Almost every song only requires editing a declarative
 
 Confirm or infer these four inputs from the user's prompt:
 1. **Robot profile:** `microduck` (Pollen MicroDuck, Dynamixel XL330, `stand_z=0.1200 m`) or `xgoduck_870g` (XGO Duck 870 g AI build, HLS1910, `stand_z=0.139158 m`).
-2. **Audio file:** Local `.mp3`/`.wav`/`.flac`/`.m4a` path (or none for a zero-dataset smoke test using `examples/smoke_groove/`).
+2. **Audio file:** Local `.mp3`/`.wav`/`.flac`/`.m4a` path (or none for a zero-dataset smoke test using `tests/fixtures/smoke_groove/`).
 3. **Mocap clips (optional):** Directory of SOMA `.bvh` files (or already-retargeted 50 Hz `.npz` clips). If the user has no mocap clips yet, use `clip: procedural:groove` in `choreo.yaml` for a working baseline immediately.
 4. **Song highlights (optional):** Any lyrics/chant/drop timestamps the user wants accented with head shakes or nods.
 
@@ -65,7 +65,7 @@ Skip this stage if using `clip: procedural:groove` or already-retargeted `.npz` 
 - **Gate:** Each clip `.npz` passes feasibility filtering (`max_qd_deg <= 220`, `foot_lift_max_mm` clean, 28 hinge joints in `robot_walk_backlash.xml` order).
 
 ### Stage 3 — Author Declarative `choreo.yaml` & Build 50 Hz Dance `.npz`
-Read `songs/<song_slug>/timeline.json` and `CHOREOGRAPHY.md`, then write `songs/<song_slug>/choreo.yaml` (use `examples/ymca/choreo.yaml` or `examples/smoke_groove/choreo.yaml` as a template).
+Read `songs/<song_slug>/timeline.json` and `CHOREOGRAPHY.md`, then write `songs/<song_slug>/choreo.yaml` (use `examples/ymca/choreo.yaml` or `tests/fixtures/smoke_groove/choreo.yaml` as a template).
 
 **Choreography Heuristics (Follow Strictly):**
 - **Match clip period to song BPM:** Choose `beats` per move cycle so `clip_period / (beats * beat_period_s)` stays within **`[0.70, 1.40]`**. Heavy time-warping (>1.5×) causes unnatural motion or speed-limiter clipping.

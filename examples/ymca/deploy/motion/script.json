@@ -1,46 +1,15 @@
 {
-  "version": "ymca_song_script_v6",
   "beat_period_s": 0.465125,
   "beat0_s": 0.165,
   "song_duration_s": 227.184,
   "segments": [],
-  "walk": {
-    "vx": 0.08,
-    "vx_back": 0.065,
-    "vx_kick": 0.09,
-    "kick_beats": 1.0,
-    "turn_deg": 90.0,
-    "heading_gain": 1.5,
-    "wz_max": 1.0,
-    "wz_min": 0.75,
-    "deadband_deg": 6.0,
-    "settle_beats": 1.0,
-    "ramp_up_beats": 0.5,
-    "ramp_down_beats": 1.0,
-    "march_vy": 0.1,
-    "march_first_scale": 0.5,
-    "march_vx_trim": 0.02,
-    "march_heading_gain": 1.5,
-    "march_wz_max": 0.6,
-    "march_settle_beats": 2.0,
-    "march_taper_beats": 1.0,
-    "handback_max_wait_beats": 0.75,
-    "handback_tilt_deg": 6.0,
-    "handback_gyro_rad": 0.8,
-    "model": "xgoduck_song_walk.onnx (X2_23495, 870 g walk, history 15)",
-    "note": "step segments run the 870 g X2 walk model (history 15, alphas 0.35/0.8); heading from the integrated gyro since the cue; march_in_place: X2 has no gait clock and stands still at [0,0,0], so it marks time on a lateral command flipped every half beat; v4: song walk model alphas from 'alphas', resume blend 'resume_blend_s'",
-    "alphas": [
-      0.0,
-      0.45
-    ]
-  },
+  "walk": {},
   "mouth": {
     "motor_id": 34,
     "events": [
       {
         "t": 19.264,
         "kind": "lyric",
-        "label": "Young man #1 (bar 11 beat 1)",
         "deg": 22.0,
         "lead_s": 0.08,
         "open_s": 0.14,
@@ -50,7 +19,6 @@
       {
         "t": 23.028,
         "kind": "lyric",
-        "label": "Young man #2 (bar 13 beat 1)",
         "deg": 22.0,
         "lead_s": 0.08,
         "open_s": 0.14,
@@ -60,7 +28,6 @@
       {
         "t": 26.748,
         "kind": "lyric",
-        "label": "Young man #3 (bar 15 beat 1)",
         "deg": 22.0,
         "lead_s": 0.08,
         "open_s": 0.14,
@@ -70,7 +37,6 @@
       {
         "t": 34.185,
         "kind": "lyric",
-        "label": "Young man #4 (bar 19 beat 1)",
         "deg": 22.0,
         "lead_s": 0.08,
         "open_s": 0.14,
@@ -80,7 +46,6 @@
       {
         "t": 37.927,
         "kind": "lyric",
-        "label": "Young man #5 (bar 21 beat 1)",
         "deg": 22.0,
         "lead_s": 0.08,
         "open_s": 0.14,
@@ -90,7 +55,6 @@
       {
         "t": 41.648,
         "kind": "lyric",
-        "label": "Young man #6 (bar 23 beat 1)",
         "deg": 22.0,
         "lead_s": 0.08,
         "open_s": 0.14,
@@ -789,10 +753,7 @@
         "hold_s": 0.1,
         "close_s": 0.22
       }
-    ],
-    "n_letters": 56,
-    "n_hits": 12,
-    "n_lyric": 6
+    ]
   },
   "led": {
     "device": "AI head fill light (white LED on the head camera/audio board), on/off only",
@@ -1024,140 +985,62 @@
       ]
     ]
   },
-  "variant": "Y.M.C.A. full-song dance policy (continuous planted-foot dance, no walk segments) with v6 per-joint target clamp (clamp_deg)",
-  "song_version": "ymca_v3p1",
   "clamp_deg": {
     "10": [
-      -44.1,
+      -35.3,
       42.0
     ],
     "11": [
-      -47.1,
-      42.3
+      -46.4,
+      36.2
     ],
     "12": [
-      -81.5,
-      44.0
+      -55.0,
+      35.4
     ],
     "13": [
-      -47.1,
-      70.7
+      -33.0,
+      64.5
     ],
     "14": [
-      -37.6,
-      84.1
+      -18.4,
+      67.1
     ],
     "20": [
-      -52.6,
-      44.3
+      -41.9,
+      35.3
     ],
     "21": [
-      -47.7,
-      44.8
+      -36.9,
+      46.2
     ],
     "22": [
-      -43.6,
-      65.8
+      -35.8,
+      54.8
     ],
     "23": [
-      -59.7,
-      45.1
+      -63.9,
+      31.9
     ],
     "24": [
-      -83.1,
-      42.4
+      -67.2,
+      18.3
     ],
     "30": [
       -35.3,
-      47.1
+      45.0
     ],
     "31": [
-      -72.5,
-      55.0
+      -40.3,
+      53.0
     ],
     "32": [
-      -84.1,
-      62.3
+      -72.7,
+      72.8
     ],
     "33": [
-      -38.2,
-      38.1
+      -45.0,
+      45.4
     ]
-  },
-  "clamp_sources": {
-    "motion": "xgoduck_ymca_870g_motion.npz",
-    "policy": "xgoduck_ymca_870g.onnx",
-    "passing_runs": 111,
-    "envelope_sets": [
-      "fixed20",
-      "rand16",
-      "rand32",
-      "rand32h",
-      "start36",
-      "plain36",
-      "neck24",
-      "neckfull12",
-      "imu24"
-    ],
-    "ref_margin_deg": 25.0,
-    "env_margin_deg": 5.0,
-    "envelope": {
-      "10": [
-        -39.1,
-        26.9
-      ],
-      "11": [
-        -42.1,
-        37.3
-      ],
-      "12": [
-        -76.5,
-        39.0
-      ],
-      "13": [
-        -42.1,
-        65.7
-      ],
-      "14": [
-        -32.6,
-        79.1
-      ],
-      "20": [
-        -47.6,
-        39.3
-      ],
-      "21": [
-        -42.7,
-        39.8
-      ],
-      "22": [
-        -38.6,
-        60.8
-      ],
-      "23": [
-        -46.9,
-        40.1
-      ],
-      "24": [
-        -78.1,
-        37.4
-      ],
-      "30": [
-        -26.7,
-        42.1
-      ],
-      "31": [
-        -67.5,
-        50.0
-      ],
-      "32": [
-        -64.6,
-        50.0
-      ],
-      "33": [
-        -31.2,
-        24.5
-      ]
-    }
   }
 }

@@ -1877,7 +1877,6 @@
   "head_shake": {
     "joint": "head_yaw",
     "amplitude_deg": 25.0,
-    "pattern": "+A on N, -A on V, +A on D, -A on A (one half-cycle per beat, 1.08 Hz), back to 0 one beat after A",
-    "max_freq_hz": 64.499
+    "pattern": "Alternate yaw on Y, M, C, A with balance corrections. Return to center after the chant."
   }
 }

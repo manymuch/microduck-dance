@@ -1,7 +1,6 @@
-# Ready-to-deploy full-song Y.M.C.A. choreography specification (129 BPM, 227.18 s, 489 beats).
-# A pre-trained XGO Duck 870 g policy + 50 Hz reference motion + safety clamp built from this
-# choreography lives in examples/ymca/deploy/ (supply your own original Y.M.C.A. audio and lock
-# its beat grid with `duck-align`).
+# Authoring template for the 870 g training profile. The 878 g performance
+# uses the matched policies and motion assets in deploy/. Rebuilding this
+# template alone does not recreate the trained controller.
 # SOMA/BONES-SEED mocap clips are NOT distributed here; swap any clip to `procedural:groove`
 # to test rebuilding from scratch without external mocap files.
 robot: xgoduck_870g

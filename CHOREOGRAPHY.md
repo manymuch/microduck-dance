@@ -55,7 +55,7 @@ warp_ratio = clip_natural_period_s / (beats * beat_period_s)
   - A `2.00 s` hip-sway clip mapped to `4 beats` (`1.86 s`) gives `warp_ratio = 1.07` (natural, crisp).
   - A `0.98 s` energetic clip mapped to `2 beats` (`0.93 s`) gives `warp_ratio = 1.05` (snappy).
   - Mapping a `2.00 s` clip to `2 beats` (`0.93 s`) gives `warp_ratio = 2.15` — **too fast**: the speed limiter will crush the amplitude and servos will chatter.
-- If you do not have mocap clips yet, set `clip: procedural:groove` (see `examples/smoke_groove/choreo.yaml`) to prototype the song structure immediately.
+- If you do not have mocap clips yet, set `clip: procedural:groove` (see `tests/fixtures/smoke_groove/choreo.yaml`) to prototype the song structure immediately.
 
 ---
 
@@ -123,6 +123,6 @@ uv run duck-align \
 - **New song from scratch:**
   > *"Follow `AGENTS.md` and `CHOREOGRAPHY.md` to analyze `my_song.mp3`, write `songs/my_song/choreo.yaml` matching the song's energy arc with calm-body head accents on the chorus hook, build `dance_backlash28.npz`, train on 1 GPU, and run `reallat` + `fit32` validation."*
 - **Deploy the included Y.M.C.A. dance with your own MP3 (zero training):**
-  > *"Follow `examples/ymca/deploy/DEPLOY_YMCA.md` to beat-lock my `ymca.mp3` using `duck-align`, verify `examples/ymca/deploy/xgoduck_ymca_870g.onnx` in MuJoCo, and guide me through `preflight_song.py` deployment."*
+  > *"Follow `examples/ymca/deploy/DEPLOY_YMCA.md` to beat-lock my `ymca.mp3` using `duck-align`, check the complete dance with `python examples/ymca/verify.py`, and guide me through `preflight_song.py` deployment."*
 - **Tune an existing `choreo.yaml`:**
   > *"Inspect `songs/my_song/dance_backlash28.json`. Reduce `amp` on any segment where the speed limiter clipped, ensure `com_x_over_midfoot_mm` median is between +1 and +6 mm, and add 4-beat `head_yaw` accents at the chorus drops."*

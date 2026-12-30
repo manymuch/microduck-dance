@@ -1,47 +1,5 @@
-"""Full-song dance v6 runtime for the 870 g XGO Duck (AI build) - deployment module.
-
-v6 against the v5 package runtime: one addition in the control path, a per-joint CLAMP of the dance
-policy's servo targets to the validated joint ranges (script key 'clamp_deg', motor ID -> [lo, hi] deg). It is a clamp
-only (no rate limit, no filter): every target inside the range passes bit-identically; an outlier such as a wild
-right-knee target is cut to the range edge. The policy's raw action (its next observation)
-is not clamped, exactly as in training and in the validation harness. SongDancePolicy.clamp_hits counts clamped ticks
-(per joint in clamp_hits_joint). Also exposed for the full-song trace recorder: last_goal_frame (goal window start).
-Everything else is the v5 package runtime unchanged.
-
-v5 package notes:
-Full-song dance v5 for the 870 g XGO Duck (AI build) - deployment module (v5: new policy + motion,
-same validated control path as v4).
-
-Validated logic: SongDancePolicy, HeadingEstimator, SongScript (incl. march_in_place), SongPerformer.tick and
-observe_idle are byte-identical to the simulation-validated v4 runtime. Deployment-only changes (no effect on the validated control path):
-- SongPerformer.begin re-applies the song walk model's action-filter alphas from the script at every song start
-  (walk.alphas = [0.0, 0.45]: X2 legs / head), so they hold for every run even if something touched the instance.
-- SongPerformerPolicy (the controller glue): exposes the active sub-model's observation / raw action for the dance
-  trace recorder, status() for /api/status, walk_alphas.
-- EyeLight: stop() never blocks the control loop (no thread join under the controller lock; each run owns its stop
-  event and UVC file descriptor, the run thread switches the light off), media service URL resolved at start().
-
-v4 against v3 (same choreography, safer hand-overs): the step-segment walk model (X2) runs with the action-filter
-alphas from the script (walk.alphas; v3 used the controller's walk alphas 0.35 / 0.8, outside X2's training range
-for the head and a 19 ms filter lag on the legs that tips X2 over at 70 ms loop delay); the hand-back gate reads its
-wait / thresholds from the script; optional target blend at the dance resume only (walk.resume_blend_s, unset = 0).
-
-v3 against v2: step segments of kind 'march_in_place' (X2 marching in place: X2 does not step with a zero command and
-has no gait-clock input, so the script drives it with a beat-locked lateral command that flips sign every half beat,
-a small forward trim and a heading hold), and mouth events of kind 'lyric' (vocal accents).
-
-SongDancePolicy  Policy-compatible MotionPlayer for the motion-tracking ONNX ([1,668] -> [1,14]):
-                 48 proprio + 620 future-window goal built from the reference NPZ at song time.
-SongScript       Timeline-derived schedule (ymca_song_script.json): walk step segments with their command
-                 profiles, mouth (motor 34) open/close events, LED schedule.
-SongPerformer    One control tick of the song: song policy, or the song walk model (X2) with a scripted
-                 [vx, vy, wz] inside a step / march segment (heading closed-loop on the integrated gyro), the
-                 hand-back gate after a segment, plus the mouth.
-SongPerformerPolicy  Policy-shaped adapter the controller selects while the song runs.
-EyeLight         AI-head fill light (USB camera 0c45:636b, UVC control 'gain' 0/1) flashed only inside
-                 the chant intervals of the timeline, from its own thread.
-MediaAudio       Optional onboard playback of the uploaded song (media service).
-SongClock        start cue + configurable audio offset.
+"""Generic full-song training and replay adapter. Keep raw observations separate from clamped servo targets.
+For the bundled YMCA performance use examples/ymca/deploy/runtime.
 """
 from __future__ import annotations
 
@@ -101,7 +59,7 @@ class SongDancePolicy:
         self.session = None
         self.file = ''
         self.song_time = 0.0
-        self.clamp_lo = self.clamp_hi = None  # (15,) deg in motor order (v6), None = no clamp
+        self.clamp_lo = self.clamp_hi = None  # (15,) deg in motor order, None = no clamp
         self.clamp_hits = 0
         self.clamp_hits_joint = np.zeros(15, np.int64)
         self.last_goal_frame = -1
@@ -438,7 +396,7 @@ class SongPerformer:
     def __init__(self, song_policy, walk_policy, script: SongScript, *, blend_s=0.0):
         self.pol, self.walk, self.script = song_policy, walk_policy, script
         cl = clamp_from_script(script.data)
-        if cl is not None:  # v6: per-joint target clamp of the dance policy (validated joint ranges)
+        if cl is not None:  # per-joint target clamp of the dance policy (validated joint ranges)
             song_policy.set_clamp(*cl)
         self.blend_s = float(blend_s)
         self.resume_blend_s = float(script.walk.get('resume_blend_s', 0.0))
@@ -493,7 +451,7 @@ class SongPerformer:
         self.mouth = self.script.mouth_deg(song_time)
         twist = None
         if seg is None and self.mode == 'walk' and self.walk is not None and self._seg is not None:
-            # hand-back gate (v3): keep the walk model standing (zero command) until the trunk is upright and still,
+            # hand-back gate: keep the walk model standing (zero command) until the trunk is upright and still,
             # for at most handback_max_wait_beats after the segment end (the reference is HOME until +0.5 beat)
             w = self.script.walk
             over = song_time - self._seg['t1']
@@ -591,7 +549,7 @@ class SongPerformerPolicy:
 
     def reset_action_filter(self):
         rec = self.recorder
-        if rec is not None:  # v6: the performer's pre-cue state, so trace_check.py can replay the song tick by tick
+        if rec is not None:  # the performer's pre-cue state, so trace_check.py can replay the song tick by tick
             p = self.perf
             rec.event(time.monotonic(), 'begin', song_t=float(self.song_time), idle_bias_z=float(getattr(p.pol, 'idle_bias_z', 0.0)),
                       idle_gyro_bias=[float(x) for x in np.asarray(getattr(p, 'idle_gyro_bias', np.zeros(3)), float)],
@@ -603,7 +561,7 @@ class SongPerformerPolicy:
         self.action_alpha, self.action_alpha_head = out
         return out
 
-    recorder = None  # v6: song_trace.SongRecorder (full-song flight recorder), set by the controller
+    recorder = None  # song_trace.SongRecorder (full-song flight recorder), set by the controller
 
     def infer(self, grav, gyro_rad, angles_deg, vels_deg, cmd=None, head=None, **_):
         rec = self.recorder
@@ -637,9 +595,13 @@ def load_song_performer(onnx_path, motion_path, script_path, walk_policy, *, alp
     return SongPerformerPolicy(SongPerformer(pol, walk_policy, script)), msg + f'; script {len(script.segments)} step segments, {len(script.mouth_events)} mouth events'
 
 
-# ---- v6: installed song versions (side by side; each package installs its own model / motion / script / manifest) ----
-SONG_VERSION_FILES = (('v5.1', 'song_dance_manifest_v5p1.json'), ('v3.1', 'song_dance_manifest_v3p1.json'))
-SONG_SELECT_FILE = 'song_select.json'  # {"default": "v3.1"}: version used by a start request without 'version'
+# ---- installed song versions (side by side; each package installs its own model / motion / script / manifest) ----
+def installed_songs():
+    for path in sorted(PYTHON_DIR.glob('song_dance_manifest_*.json'),reverse=True):
+        yield json.loads(path.read_text())['song_version'],path.name
+
+SONG_VERSION_FILES = tuple(installed_songs())
+SONG_SELECT_FILE = 'song_select.json'  # {"default": "ymca"}: version used by a start request without 'version'
 
 
 def load_song_version(manifest_name, walk_loader=None, *, alpha=0.15, check_hash=True):
@@ -662,7 +624,7 @@ def load_song_version(manifest_name, walk_loader=None, *, alpha=0.15, check_hash
     if perf is None:
         raise RuntimeError(msg)
     if man.get('clamp_required', True) and perf.perf.pol.clamp_lo is None:
-        raise RuntimeError(f"{man['script']}: no 'clamp_deg' (the v6 runtime requires the validated joint-range clamp)")
+        raise RuntimeError(f"{man['script']}: no 'clamp_deg' (the runtime requires the validated joint-range clamp)")
     perf.version, perf.manifest = str(man['song_version']), man
     return perf, f"{man['song_version']}: {msg}"
 

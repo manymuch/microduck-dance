@@ -1,4 +1,4 @@
-"""Full-song flight recorder for the song dance runtime (v6) on the XGO Duck AI runtime.
+"""Full-song flight recorder for the song dance runtime on the XGO Duck AI runtime.
 
 Records the WHOLE song (227 s + 3 s pre-roll + 3 s post-roll) at full rate into preallocated numpy arrays and writes one
 uncompressed .npz per run in a background thread after the post-roll:
